@@ -76,13 +76,15 @@ A clock on the screen runs from 10:00 PM to 11:59 PM while you play. You can hea
 ## How the game works
 
 ```mermaid
-flowchart LR
-  A[Disclaimer] --> B[Loading] --> C[Main menu]
-  C --> D[Opening scene] --> E[Phase 1<br>The Rupture] --> F[The plaque tears] --> G[Choose one<br>skill upgrade] --> H[Phase 2<br>The Blockage]
-  H -->|Clock reaches 11:59 PM| I[Win scene]
-  H -->|Blockage reaches 90%| J[Lose scene]
-  I --> K[Results]
-  J --> K
+flowchart TD
+  A["Disclaimer, loading, main menu"] --> B["Opening scene"]
+  B --> C["Phase 1: The Rupture"]
+  C --> D["The plaque tears. Choose one skill upgrade."]
+  D --> E["Phase 2: The Blockage"]
+  E -->|"The clock reaches 11:59 PM"| F["Win scene"]
+  E -->|"Blockage reaches 90%"| G["Lose scene"]
+  F --> H["Results"]
+  G --> H
 ```
 
 ### Phase 1: The Rupture (3 minutes)
