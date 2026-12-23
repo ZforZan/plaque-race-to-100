@@ -60,7 +60,7 @@ Zandrew is 99 years old. At midnight he turns 100. Tonight, Devil cells are tryi
 | E | Nitric Burst |
 | R | Halo Guard |
 | Esc or P | Pause |
-| Space | Skip a cutscene |
+| Space or a click | Skip a cutscene |
 | Arrow keys and Enter | Move through the menus without a mouse |
 
 Sound volume, mouse speed and graphics quality are in **Controls** on the main menu and on the pause screen. The game remembers them. The same place shows how many frames per second the game is running at.
@@ -239,7 +239,7 @@ The game is plain HTML, CSS and JavaScript with one library, Three.js. There are
 
 **Other parts**
 
-- **Movement** uses the Pointer Lock API, so the mouse can turn forever. If the browser refuses it, you steer by where the pointer is on the screen.
+- **Movement** uses the Pointer Lock API, so the mouse can turn forever. Browsers only allow this soon after a click or a key press, so the game asks when you press Play and keeps the mouse through the opening. A phase does not start until you can steer. If a browser never allows it, you steer by where the pointer is on the screen.
 - **Collisions** use tube coordinates: distance along the artery, angle and distance from the center.
 - **Sound** is made live with the Web Audio API: heartbeat, blood, skills, muffled voices, music and an original birthday tune.
 - **The meters** are HTML and SVG on top of the canvas. The round meter is a slice through the artery.
@@ -295,7 +295,7 @@ Most changes only need `js/config.js`. Save the file and reload the page.
 
 ## Testing
 
-**Rules and screens.** An automatic script opened the game in Chrome and used real clicks and key presses to go through every screen, both phases and the results. 29 checks cover the rules. Examples: the game ends the moment Blockage reaches 90%, the plaque tears even when nobody defends it, Left Main unlocks only after beating Widowmaker, settings survive a reload, and the game pauses when you switch windows. The menus and meters were checked at window sizes from 700 × 900 to 2560 × 1300.
+**Rules and screens.** An automatic script opened the game in Chrome and used real clicks and key presses to go through every screen, both phases and the results. 29 checks cover the rules. Examples: the game ends the moment Blockage reaches 90%, the plaque tears even when nobody defends it, Left Main unlocks only after beating Widowmaker, settings survive a reload, and the game pauses when you switch windows. A second script checks how the game takes the mouse and gives it back: pressing Esc, switching windows, and browsers that refuse it. The menus and meters were checked at window sizes from 700 × 900 to 2560 × 1300.
 
 **Speed.** Measured on a laptop with Intel HD Graphics 520, a small graphics chip from 2015, in Chrome on Windows with Medium graphics. `tests/watch.html` ran a whole game in a full window:
 
@@ -326,7 +326,8 @@ A robot does not play like a person, so these numbers are only a guide.
 | The game is slow | Set **Graphics** to Low, close other tabs, and plug in the laptop. |
 | The first start takes about 10 seconds | The browser prepares the graphics code once. The next start is much faster. |
 | Windows asks about Sticky Keys | This happens when Shift is pressed five times quickly. Choose No, or dash with Space. |
-| The mouse does not turn the view | Click the game once. |
+| The mouse does not turn the view | Press P, then click **Resume**. |
+| Pressing Esc again does not continue the game | Chrome wants a click before it hands the mouse back. Click **Resume** or press P. |
 | No sound | Check **Sound volume** in the game and whether the browser tab is muted. |
 
 Phones and tablets are not supported, because the game needs a mouse and a keyboard.
