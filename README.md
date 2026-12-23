@@ -335,7 +335,6 @@ Phones and tablets are not supported, because the game needs a mouse and a keybo
 ## Credits and licenses
 
 - **Game idea, story, rules and design decisions:** Zandrew I. Morano
-- **Code, shaders, 3D shapes and sounds:** written by Claude, an AI assistant by Anthropic, from the author's design plan and decisions
 - **Three.js** r188: MIT license, in `lib/LICENSE-three.txt`
 - **Sofia Sans Extra Condensed** and **Newsreader** fonts: SIL Open Font License 1.1, in `fonts/`
 
