@@ -297,12 +297,12 @@ Most changes only need `js/config.js`. Save the file and reload the page.
 
 **Rules and screens.** An automatic script opened the game in Chrome and used real clicks and key presses to go through every screen, both phases and the results. 29 checks cover the rules. Examples: the game ends the moment Blockage reaches 90%, the plaque tears even when nobody defends it, Left Main unlocks only after beating Widowmaker, settings survive a reload, and the game pauses when you switch windows. A second script checks how the game takes the mouse and gives it back: pressing Esc, switching windows, and browsers that refuse it. The menus and meters were checked at window sizes from 700 × 900 to 2560 × 1300.
 
-**Speed.** Measured on a laptop with Intel HD Graphics 520, a small graphics chip from 2015, in Chrome on Windows with Medium graphics. `tests/watch.html` ran a whole game in a full window:
+**Speed.** Measured on a laptop with Intel HD Graphics 520, a small graphics chip from 2015, in Chrome on Windows with Medium graphics. `tests/watch.html` ran a whole game in a full window, twice:
 
 | | |
 | :- | :- |
-| Phase 1 and Phase 2 | 59 frames per second, up to 1920 × 948 pixels |
-| Cutscenes | 57 frames per second |
+| Phase 1 and Phase 2 | 59 to 60 frames per second, up to 1920 × 948 pixels |
+| Cutscenes | 51 to 57 frames per second |
 | Loading | About 9 seconds the first time, then 2 to 3 seconds |
 
 The first version needed 18.5 seconds to load and 17 milliseconds to draw a 1280 × 720 picture. Drawing the same picture now takes 7.5 milliseconds. The biggest savings came from compiling the shaders side by side, making the normal maps from the finished paintings, and turning off multisampling by default.
