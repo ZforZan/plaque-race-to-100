@@ -193,6 +193,7 @@ figcaption b { font-size: 2.125rem; line-height: 1; }
 .upgrade:hover b { color: var(--halo); }
 
 #s-pause { background: rgba(14, 0, 3, .82); }
+#pauseNote { min-height: 1.3em; margin: 0; font-size: 1.7rem; color: var(--halo); }
 #s-results { display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; justify-items: start; gap: .375rem; background: linear-gradient(90deg, rgba(10, 0, 3, .92), rgba(10, 0, 3, .62) 70%, rgba(10, 0, 3, .35)); }
 #stats { display: grid; grid-template-columns: repeat(3, auto); gap: 1.125rem 3.375rem; margin: 1.875rem 0 2.125rem; }
 #stats dt { font-size: 1.5rem; opacity: .85; line-height: 1.1; }
