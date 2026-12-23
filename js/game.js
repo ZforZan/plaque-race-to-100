@@ -65,10 +65,10 @@ const Game = {
   },
 
   menu() {
-    Input.unlock();
-    this.paused = false; Sound.hush(false);
+    Input.unlock(); Sound.hush(false);
     this.fade(() => {
-      this.state = "menu"; this.phase = 0;
+      Input.unlock();
+      this.paused = false; this.state = "menu"; this.phase = 0;
       this.resetWorld();
       this.hud.show(false); this.hud.clearCaption();
       this.view = { scene: this.scene, camera: this.camera };
@@ -85,7 +85,7 @@ const Game = {
     Sound.click();
     if (where === "load") return Main.load();
     if (where === "play" || where === "again") return this.begin();
-    if (where === "restart") { this.paused = false; Sound.hush(false); return this.begin(true); }
+    if (where === "restart") { Sound.hush(false); return this.begin(true); }
     if (where === "difficulty") { if (this.state === "results") this.menuQuiet(); this.screen("difficulty"); return Screens.showLevels(); }
     if (where === "controls") return this.screen("controls");
     if (where === "menu") { if (this.state === "menu") { this.screen("menu"); this.menuLabels(); return; } return this.menu(); }
@@ -98,12 +98,26 @@ const Game = {
     if (!this.playing) return;
     this.paused = true; Sound.hush(true);
     Input.unlock();
-    this.screen("pause");
+    this.pauseNote(""); this.screen("pause");
   },
-  resume() {
+  resume() { Input.lock(() => this.unpause()); },
+  unpause() {
     this.paused = false; Sound.hush(false);
     this.screen(null);
-    Input.lock();
+    if (this.onStart) { this.onStart(); this.onStart = null; }
+  },
+  pauseNote(text) { $("pauseNote").textContent = text; },
+
+  /* A phase starts when the player can steer, so no Devil cell gets a head start. */
+  startWithMouse(onStart) {
+    this.paused = true; this.onStart = onStart;
+    Input.lock(() => this.unpause());
+  },
+  /* The browser wants a click before it hands over the mouse. */
+  needClick() {
+    if (!this.state.startsWith("phase")) return;          // still in the opening. The phase asks again.
+    this.paused = true; Sound.hush(true);
+    this.screen("pause"); this.pauseNote("Click Resume to steer with the mouse.");
   },
 
   /* Keys that work outside of swimming. Returns true if the key was used. */
@@ -149,6 +163,7 @@ const Game = {
 
   begin(skipOpening) {
     this.stats = this.newStats();
+    Input.lock();                                         // now, because the player just clicked
     this.fade(() => {
       this.resetWorld();
       this.screen(null); this.hud.show(false);
@@ -164,10 +179,9 @@ const Game = {
     this.wave = 0; this.voice = 0;
     this.player.place(-9, this.artery.plaque.angle + Math.PI, 2.5);
     this.hud.setPhase(1); this.hud.show(true); this.screen(null);
-    this.hud.banner("The Rupture", "Guard the plaque. Stop the Devil cells before they reach it.");
     this.hud.hints([["move", ["W", "A", "S", "D"], "Swim"], ["shot", ["Left click"], "Shoot"], ["close", ["Right click"], "Close hit"], ["dash", ["Shift"], "Dash"], ["skills", ["Q", "E", "R"], "Skills"]]);
     Sound.setMood("phase1");
-    Input.lock();
+    this.startWithMouse(() => this.hud.banner("The Rupture", "Guard the plaque. Stop the Devil cells before they reach it."));
   },
 
   /* A Devil cell damages the fibrous cap. */
@@ -221,6 +235,7 @@ const Game = {
   },
 
   startPhase2(upgrade) {
+    Input.lock();
     this.fade(() => {
       const art = this.artery;
       this.devils.clear(); this.strands.clear(); this.fx.clear();
@@ -234,10 +249,9 @@ const Game = {
       this.player.place(-20, art.plaque.angle + Math.PI, 3);
       art.point(art.clot.s, 0, 0, V1); this.player.lookAt(V1);
       this.hud.setPhase(2); this.hud.show(true); this.screen(null);
-      this.hud.banner("The Blockage", "Cut the strands and clear the clot. Keep the blockage below 90%.");
       this.hud.hints([]);
       Sound.setMood("phase2");
-      Input.lock();
+      this.startWithMouse(() => this.hud.banner("The Blockage", "Cut the strands and clear the clot. Keep the blockage below 90%."));
     });
   },
 

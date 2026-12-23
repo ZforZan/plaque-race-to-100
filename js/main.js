@@ -153,7 +153,7 @@ const Main = {
       if (b) { Game.go(b.dataset.go); return; }
       if (Game.state === "disclaimer") Game.go("load");
       else if (Game.state === "story") Game.story.skip();
-      else if (Game.playing && !Input.locked) Input.lock();
+      else if (Game.playing) Input.again();
     });
     document.querySelectorAll("nav button").forEach(b => b.addEventListener("mouseenter", () => Sound.move()));
     $("shade").style.opacity = 0;

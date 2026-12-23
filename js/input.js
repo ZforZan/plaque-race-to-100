@@ -2,23 +2,36 @@
 /* ------------------------------------------------------------------
    input.js
    Mouse and keyboard. While playing, the browser "locks" the mouse so
-   it can turn forever. If a browser refuses, the game steers by where
-   the mouse is on the screen instead.
+   it can turn forever. Browsers only allow that soon after a click or a
+   key press, so the game asks when Play is pressed and keeps the mouse
+   through the opening. If a browser never allows it, the game steers by
+   where the mouse is on the screen instead.
 ------------------------------------------------------------------- */
 const Input = {
   keys: {}, left: false, right: false,
   sensitivity: Save.get("sensitivity", 1),
-  locked: false, noLock: false, mx: 0, my: 0,
+  locked: false,       // the browser gave the mouse to the game
+  noLock: false,       // it will not, so steer without it
+  wanted: false,       // the game wants the mouse right now
+  mx: 0, my: 0, touched: -1e9, asked: -1e9,
 
   start(canvas) {
     this.canvas = canvas;
     const stop = e => e.preventDefault();
     addEventListener("contextmenu", stop);
 
+    const touch = e => { if (e.code !== "Escape") this.touched = performance.now(); };
+    addEventListener("mousedown", touch, true);
+    addEventListener("keydown", touch, true);
+
     document.addEventListener("pointerlockchange", () => {
       this.locked = document.pointerLockElement === canvas;
-      if (!this.locked && !this.noLock && Game.playing) Game.pause();
+      if (this.locked && !this.wanted) document.exitPointerLock();      // the answer came too late
+      else if (this.locked) { this.noLock = false; this.ready(); }
+      else if (Game.playing) Game.pause();                              // the player pressed Esc
+      else if (Game.state === "story" && this.wanted && document.hasFocus()) Game.story.skip();
     });
+    document.addEventListener("pointerlockerror", () => { if (!this.promises) this.refused(); });
     addEventListener("mousemove", e => {
       if (this.locked) {
         /* Some browsers send one huge jump now and then. Ignore it. */
@@ -47,26 +60,48 @@ const Input = {
 
   clear() { this.keys = {}; this.left = this.right = false; },
 
-  lock() {
+  /* Ask for the mouse. "then" runs once the player can steer. */
+  lock(then = () => {}) {
     this.clear();
-    if (this.locked || this.noLock) return;
-    if (!this.canvas.requestPointerLock) { this.noLock = true; return; }
-    try {
-      const ask = this.canvas.requestPointerLock();
-      if (ask && ask.catch) ask.catch(err => {
-        /* Chrome makes you wait a second after Esc. Anything else means no lock here. */
-        if (err && err.name === "NotSupportedError") this.noLock = true;
-        else setTimeout(() => { if (Game.playing && !this.locked) this.tryAgain(); }, 1300);
-      });
-    } catch (e) { this.noLock = true; }
+    this.wanted = true; this.then = then; this.tries = 0;
+    if (this.locked || this.noLock) this.ready(); else this.ask();
   },
-  tryAgain() {
+  ask() {
+    this.asked = performance.now();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.refused(), 1500);                // in case no answer comes
     try {
-      const ask = this.canvas.requestPointerLock();
-      if (ask && ask.catch) ask.catch(() => { this.noLock = true; });
-    } catch (e) { this.noLock = true; }
+      const answer = this.canvas.requestPointerLock();
+      this.promises = !!(answer && answer.catch);                       // older browsers send an event instead
+      if (this.promises) answer.catch(() => this.refused());
+    } catch (e) { this.refused(); }
   },
-  unlock() { this.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
+  ready() {
+    clearTimeout(this.timer);
+    const then = this.then; this.then = null;
+    if (then) then();
+  },
+  refused() {
+    clearTimeout(this.timer);
+    if (this.locked || !this.then) return;
+    const active = navigator.userActivation;
+    const justClicked = active ? active.isActive : performance.now() - this.touched < 4500;
+    if (!justClicked) { this.then = null; Game.needClick(); }
+    else if (this.tries++ === 0) {
+      /* Chrome makes you wait a second after Esc. */
+      Game.pauseNote("One moment. The browser is handing over the mouse.");
+      this.timer = setTimeout(() => this.ask(), 1300);
+    }
+    else { this.noLock = true; this.ready(); }
+  },
+  /* While steering without the mouse, a click is a good time to ask again. */
+  again() { if (!this.locked && performance.now() - this.asked > 3000) { this.wanted = true; this.then = null; this.ask(); } },
+
+  unlock() {
+    this.clear();
+    this.wanted = false; this.then = null; clearTimeout(this.timer);
+    if (document.pointerLockElement) document.exitPointerLock();
+  },
 
   /* Steering without a lock: the farther from the middle, the faster the turn. */
   update(dt) {
