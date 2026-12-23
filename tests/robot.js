@@ -113,7 +113,7 @@ const RobotTest = {
     const ask = new URLSearchParams(location.search);
     Robot.skill = clamp(Number(ask.get("skill") ?? 0.6), 0, 1);
     this.level = clamp(Number(ask.get("level") ?? 1), 0, 3);
-    Input.lock = () => {}; Input.noLock = true;
+    Input.noLock = true; Input.ask = () => {};          // the robot does not need the mouse
     this.box = document.createElement("pre");
     this.box.style.cssText = "position:fixed;right:1.75rem;top:7.5rem;margin:0;padding:.8rem 1.1rem;border-radius:.6rem;background:rgba(10,0,3,.78);font:500 1.25rem/1.35 var(--sans);pointer-events:none;z-index:9;white-space:pre-wrap;width:21rem";
     document.body.append(this.box);
