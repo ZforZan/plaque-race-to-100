@@ -110,10 +110,12 @@ body.playing { cursor: none; }
 @keyframes ready { 30% { transform: scale(1.16); box-shadow: 0 0 26px var(--halo); } }
 .skill.better::before { content: ""; position: absolute; top: -1.25rem; left: 50%; margin-left: -.625rem; border: .625rem solid transparent; border-top: 0; border-bottom: .8125rem solid var(--halo); filter: drop-shadow(0 0 5px var(--halo)); }
 
-#hints { left: 50%; bottom: 17.4rem; transform: translateX(-50%); display: flex; gap: 1.625rem; font-size: 1.5625rem; font-weight: 600; white-space: nowrap; padding: .5625rem 1.125rem .625rem; border-radius: .625rem; background: rgba(24, 1, 5, .62); transition: opacity .4s; }
+#hints { left: 50%; bottom: 17.4rem; transform: translateX(-50%); display: flex; font-size: 1.5625rem; font-weight: 600; white-space: nowrap; padding: .5625rem .3125rem .625rem; border-radius: .625rem; background: rgba(24, 1, 5, .62); transition: opacity .4s; }
 #hints:not(:has(span:not(.done))) { opacity: 0; }
-#hints span { transition: opacity .4s; display: flex; align-items: center; gap: .5625rem; }
-#hints span.done { opacity: 0; }
+/* A finished hint closes up, so the bar never shows an empty space. */
+#hints span { display: flex; align-items: center; gap: .5625rem; margin: 0 .8125rem; max-width: 16rem; overflow: hidden; transition: opacity .25s, max-width .5s, margin .5s; }
+#hints span.done { opacity: 0; max-width: 0; margin: 0; }
+#hints kbd { flex: none; }
 kbd { font: 800 1.25rem/1 var(--sans); padding: 5px .625rem .375rem; border-radius: .375rem; background: var(--plasma); color: var(--dark); text-shadow: none; display: inline-block; }
 
 #knocked { inset: 0; display: grid; place-content: center; text-align: center; opacity: 0; transition: opacity .3s; }
